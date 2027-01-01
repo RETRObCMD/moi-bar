@@ -1,5 +1,5 @@
-﻿const CACHE = "moi-bar-v1";
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+﻿const CACHE = "moi-bar-v2";
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
