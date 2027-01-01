@@ -1,0 +1,13 @@
+﻿{
+  "name": "Мой бар — журнал дегустаций",
+  "short_name": "Мой бар",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EDE7DA",
+  "theme_color": "#EDE7DA",
+  "lang": "ru",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

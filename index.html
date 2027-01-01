@@ -1,0 +1,328 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EDE7DA">
+<title>Мой бар — журнал дегустаций</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#EDE7DA; --panel:#F3EEE3; --line:#DCD5C5; --accent:#E4674E; --accent-d:#D95B43;
+  --dark:#241B14; --text:#33302A; --muted:#8B8474; --star:#F0A33C; --circle:#C6CCD2;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{margin:0; background:#B9B2A4; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; color:var(--text)}
+#app{max-width:430px; margin:0 auto; min-height:100vh; background:var(--bg); box-shadow:0 0 24px rgba(0,0,0,.25)}
+.hidden{display:none !important}
+.topbar{display:flex; align-items:center; gap:10px; padding:14px 16px}
+.topbar.light h1{font-size:20px; margin:0; flex:1}
+.topbar.dark{background:var(--dark); color:#F5EFE4}
+.topbar.dark h2{font-size:17px; margin:0; flex:1; text-align:center; font-weight:600}
+.btn-ghost{background:none; border:none; color:var(--accent); font-size:13.5px; font-weight:600; padding:6px 4px; cursor:pointer}
+.iconbtn{background:rgba(255,255,255,.12); border:none; color:inherit; width:36px; height:36px; border-radius:10px; font-size:20px; cursor:pointer}
+.searchwrap{margin:2px 16px 10px; position:relative}
+.searchwrap span{position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:15px}
+.searchwrap input{width:100%; padding:12px 14px 12px 38px; border-radius:14px; border:1px solid var(--line); background:var(--panel); font-size:15px; color:var(--text); outline:none}
+.chips{display:flex; gap:8px}
+.chips.row{overflow-x:auto; padding:0 16px 4px; scrollbar-width:none}
+.chips.row::-webkit-scrollbar{display:none}
+.chips.wrap{flex-wrap:wrap}
+.chip{display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:999px; background:#F1EBDD; border:1px solid #E0D9C7; font-size:13.5px; color:#4A443A; cursor:pointer; white-space:nowrap; user-select:none}
+.chip.on{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600}
+.chip .x{font-weight:700; opacity:.9}
+.prefbox{margin:10px 16px; background:var(--panel); border-radius:14px; padding:12px}
+.prefTitle{font-size:13px; color:var(--muted); margin-bottom:8px}
+.listhead{display:flex; justify-content:space-between; align-items:center; padding:6px 16px}
+.listhead span{font-size:12px; letter-spacing:.06em; color:var(--muted); text-transform:uppercase}
+.listhead select{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px 8px; font-size:13px; color:var(--text)}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:14px; padding:8px 16px 32px}
+.gcard{text-align:center; cursor:pointer}
+.gcircle{width:100%; aspect-ratio:1; border-radius:50%; background:var(--circle); position:relative; display:flex; align-items:center; justify-content:center}
+.gcircle img{width:100%; height:100%; object-fit:cover; border-radius:50%}
+.gbadge{position:absolute; right:-3px; top:50%; transform:translateY(-50%); background:var(--accent); color:#fff; font-size:12px; font-weight:800; padding:3px 8px; border-radius:999px; box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.gname{font-size:12.5px; margin-top:6px; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.grating{font-size:12px; font-weight:700; color:var(--accent); margin-top:2px}
+.grating.none{color:var(--muted); font-weight:400}
+.gadd .gcircle{color:#71787F; font-size:46px; font-weight:300}
+.gadd .gname{font-weight:700; letter-spacing:.05em}
+.cardbody{padding-bottom:40px}
+.photorow{display:flex; gap:14px; padding:16px}
+.photo{width:92px; height:92px; min-width:92px; border-radius:12px; background:var(--circle); overflow:hidden; display:flex; align-items:center; justify-content:center; cursor:pointer}
+.photo img{width:100%; height:100%; object-fit:cover}
+.photohint{font-size:12px; color:#6E757C}
+.namewrap{flex:1; display:flex; flex-direction:column; justify-content:center}
+.nameinput{font-size:19px; font-weight:700; background:transparent; border:none; border-bottom:1px dashed #C9C2B2; padding:4px 0; color:var(--text); outline:none; width:100%}
+.factrow{display:flex; gap:10px; margin-top:10px; align-items:center; flex-wrap:wrap}
+.catselect{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:7px 10px; font-size:14px; font-weight:600; color:var(--accent)}
+.abvwrap{display:flex; align-items:center; gap:4px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:7px 10px}
+.abvlabel{font-size:13px; color:var(--muted)}
+.abvinput{width:46px; border:none; background:transparent; padding:0; font-size:14px; font-weight:600; color:var(--accent); outline:none; text-align:right}
+.abvinput::-webkit-outer-spin-button,.abvinput::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+.abvinput{-moz-appearance:textfield; appearance:textfield}
+.abvsign{font-size:14px; font-weight:600; color:var(--accent)}
+.block{padding:14px 16px; border-top:1px solid var(--line)}
+.blocktitle{font-size:15px; font-weight:700; margin-bottom:10px}
+.titlerow{display:flex; align-items:baseline; justify-content:space-between}
+.ratingnum{font-size:30px; font-weight:800}
+.stars{display:flex; gap:2px; flex-wrap:wrap}
+.stars span{font-size:26px; color:#D9D2C2; cursor:pointer; line-height:1}
+.stars span.on{color:var(--star)}
+.countrow{display:flex; flex-direction:column; gap:10px; margin-top:14px}
+.cnt{display:flex; align-items:center; gap:12px}
+.cntinput{width:46px; height:46px; border-radius:12px; border:1px solid var(--line); background:#FBFBFA; text-align:center; font-size:17px; font-weight:700; color:var(--accent); outline:none}
+.cntlabel{font-size:14px; color:var(--muted)}
+.tagaddrow{display:flex; gap:8px; margin-top:10px}
+.tagaddrow input{flex:1; border-radius:12px; border:1px solid var(--line); background:var(--panel); padding:10px 12px; font-size:14px; outline:none; color:var(--text)}
+.addtagbtn{border:1.5px solid var(--accent); background:transparent; color:var(--accent); border-radius:12px; padding:10px 12px; font-size:14px; font-weight:600; cursor:pointer}
+.notebox{width:100%; min-height:130px; background:#FBFBFA; border:1px solid #E3DDCD; border-radius:16px; padding:14px; font-size:15px; line-height:1.45; color:var(--text); outline:none; overflow:hidden; resize:none; font-family:inherit}
+.savemark{text-align:center; font-size:12px; color:#7B9B6E; height:16px; margin-top:8px}
+.toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--dark); color:#F5EFE4; padding:10px 18px; border-radius:999px; font-size:13px; z-index:60; transition:opacity .3s; opacity:1}
+.modal{position:fixed; inset:0; background:rgba(20,14,8,.5); display:flex; align-items:center; justify-content:center; z-index:70}
+.modalbox{background:#F6F1E6; border-radius:16px; padding:18px; width:min(320px,86vw); font-size:15px; line-height:1.4}
+.modalbtns{display:flex; gap:10px; justify-content:flex-end; margin-top:16px}
+.mbtn{border:none; background:#E7E0D0; border-radius:10px; padding:10px 14px; font-size:14px; cursor:pointer; color:var(--text)}
+.mbtn.yes{background:var(--accent); color:#fff; font-weight:600}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ЭКРАН 1: СПИСОК -->
+  <section id="screen-list">
+    <header class="topbar light">
+      <h1>Мой бар</h1>
+      <button class="btn-ghost" id="btnExport">Экспорт</button>
+      <button class="btn-ghost" id="btnImport">Импорт</button>
+    </header>
+    <div class="searchwrap"><span>🔍</span><input id="search" placeholder="Поиск: название, тег или заметка"></div>
+    <div class="chips row" id="catChips"></div>
+    <div class="prefbox">
+      <div class="prefTitle">Фильтр по вкусовым тегам</div>
+      <div class="chips wrap" id="tagChips"></div>
+    </div>
+    <div class="listhead"><span id="countLabel"></span>
+      <select id="sortSel">
+        <option value="date">Сначала новые</option>
+        <option value="rating">По оценке</option>
+        <option value="name">По имени</option>
+      </select>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- ЭКРАН 2: КАРТОЧКА (просмотр + редактирование) -->
+  <section id="screen-card" class="hidden">
+    <header class="topbar dark">
+      <button class="iconbtn" id="btnBack">‹</button>
+      <h2>Карточка напитка</h2>
+      <button class="iconbtn" id="btnDelete">🗑</button>
+    </header>
+    <div class="cardbody">
+      <div class="photorow">
+        <div class="photo" id="photoBox"><span class="photohint">фото</span></div>
+        <input type="file" id="photoInput" accept="image/*" hidden>
+        <div class="namewrap">
+          <input id="fName" class="nameinput" placeholder="Название напитка">
+          <div class="factrow">
+            <select id="fCategory" class="catselect"></select>
+            <div class="abvwrap">
+              <span class="abvlabel">Крепость</span>
+              <input id="fAbv" class="abvinput" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="40">
+              <span class="abvsign">%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="blocktitle titlerow">Оценка<span class="ratingnum" id="ratingNum">—</span></div>
+        <div class="stars" id="stars"></div>
+        <div class="countrow">
+          <div class="cnt"><input id="fAge" class="cntinput" inputmode="numeric" placeholder="—"><span class="cntlabel">Выдержка (лет)</span></div>
+          <div class="cnt"><input id="fDrank" class="cntinput" inputmode="numeric" placeholder="—"><span class="cntlabel">Количество выпитых бутылок</span></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="blocktitle">Вкусовые теги</div>
+        <div class="chips wrap" id="cardTags"></div>
+        <div class="tagaddrow">
+          <input id="tagInput" list="tagDict" placeholder="Добавить тег…">
+          <button class="addtagbtn" id="tagAdd">+ Добавить</button>
+        </div>
+        <datalist id="tagDict"></datalist>
+      </div>
+
+      <div class="block">
+        <div class="blocktitle">Заметки</div>
+        <textarea id="fNote" class="notebox" placeholder="Место для введения текста заметки…"></textarea>
+      </div>
+      <div class="savemark" id="saveMark"></div>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<div id="modal" class="modal hidden"><div class="modalbox"><div id="modalText"></div>
+  <div class="modalbtns"><button id="modalYes" class="mbtn yes">Да</button><button id="modalNo" class="mbtn">Отмена</button></div>
+</div></div>
+<input type="file" id="importInput" accept=".json,application/json" hidden>
+
+<script>
+"use strict";
+const CATS = ["Виски","Бурбон","Скотч","Ром","Джин","Бренди","Текила","Другое"];
+const DICT = ["Ваниль","Карамель","Дуб","Торф","Дым","Фрукты","Цитрус","Мёд","Специи","Орехи","Шоколад","Трава","Солод","Копчёность","Сухофрукты","Вишня","Яблоко","Груша","Корица","Гвоздика","Табак","Кожа","Морская соль","Йод","Вереск","Сливки","Ирис","Кленовый сироп","Хлебная корка"];
+const LSKEY = "moi-bar-data";
+let bottles = [], current = null, useIDB = true, dbp = null, saveT = null;
+let filter = { q:"", cat:"Все", tags:new Set(), sort:"date" };
+const $ = id => document.getElementById(id);
+const esc = s => (s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- хранилище ---------- */
+function openDB(){ if(dbp) return dbp;
+  dbp = new Promise((res,rej)=>{ const r = indexedDB.open("moi-bar-db",1);
+    r.onupgradeneeded = ()=>{ r.result.createObjectStore("bottles",{keyPath:"id"}); };
+    r.onsuccess = ()=>res(r.result); r.onerror = ()=>rej(r.error); });
+  return dbp; }
+async function dbAll(){ const db = await openDB(); return new Promise((res,rej)=>{ const rq = db.transaction("bottles","readonly").objectStore("bottles").getAll(); rq.onsuccess=()=>res(rq.result||[]); rq.onerror=()=>rej(rq.error); }); }
+async function dbPut(b){ const db = await openDB(); return new Promise((res,rej)=>{ const tx = db.transaction("bottles","readwrite"); tx.objectStore("bottles").put(b); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); }
+async function dbDel(id){ const db = await openDB(); return new Promise((res,rej)=>{ const tx = db.transaction("bottles","readwrite"); tx.objectStore("bottles").delete(id); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); }
+async function dbClear(){ const db = await openDB(); return new Promise((res,rej)=>{ const tx = db.transaction("bottles","readwrite"); tx.objectStore("bottles").clear(); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); }
+function lsSave(){ try{ localStorage.setItem(LSKEY, JSON.stringify(bottles)); }catch(e){ toast("Не удалось сохранить: слишком много фото"); } }
+async function pPut(b){ if(useIDB){ try{ await dbPut(b); return; }catch(e){ useIDB=false; } } lsSave(); }
+async function pDel(id){ if(useIDB){ try{ await dbDel(id); return; }catch(e){ useIDB=false; } } lsSave(); }
+async function pReplace(arr){ if(useIDB){ try{ await dbClear(); for(const b of arr) await dbPut(b); return; }catch(e){ useIDB=false; } } lsSave(); }
+
+/* ---------- служебное ---------- */
+let toastT=null;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.remove("hidden"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.add("hidden"),1800); }
+function confirmDlg(text){ return new Promise(res=>{ $("modalText").textContent=text; $("modal").classList.remove("hidden");
+  const yes=$("modalYes"), no=$("modalNo");
+  const done=v=>{ $("modal").classList.add("hidden"); yes.onclick=no.onclick=null; res(v); };
+  yes.onclick=()=>done(true); no.onclick=()=>done(false); }); }
+function newId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function autoGrow(el){ el.style.height="auto"; el.style.height=(el.scrollHeight+2)+"px"; }
+
+/* ---------- ЭКРАН 1 ---------- */
+function usedTags(){ const m={}; bottles.forEach(b=>(b.tags||[]).forEach(t=>m[t]=(m[t]||0)+1));
+  return Object.keys(m).sort((a,b)=>m[b]-m[a]||a.localeCompare(b,"ru")); }
+function filtered(){ let arr = bottles.filter(b=>{
+    if(filter.cat!=="Все" && b.category!==filter.cat) return false;
+    for(const t of filter.tags) if(!(b.tags||[]).includes(t)) return false;
+    if(filter.q){ const q=filter.q.toLowerCase();
+      const hay=(b.name+" "+(b.note||"")+" "+(b.tags||[]).join(" ")).toLowerCase();
+      if(!hay.includes(q)) return false; }
+    return true; });
+  if(filter.sort==="date") arr.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  if(filter.sort==="rating") arr.sort((a,b)=>(b.rating||0)-(a.rating||0)||(a.name||"").localeCompare(b.name||"","ru"));
+  if(filter.sort==="name") arr.sort((a,b)=>(a.name||"").localeCompare(b.name||"","ru"));
+  return arr; }
+function renderList(){
+  $("catChips").innerHTML = ["Все",...CATS].map(c=>`<span class="chip${filter.cat===c?" on":""}" data-cat="${esc(c)}">${esc(c)}</span>`).join("");
+  const ut = usedTags();
+  $("tagChips").innerHTML = ut.length ? ut.map(t=>`<span class="chip${filter.tags.has(t)?" on":""}" data-tag="${esc(t)}">${esc(t)}</span>`).join("") : `<span style="font-size:13px;color:var(--muted)">Теги появятся после того, как ты проставишь их в карточках</span>`;
+  const arr = filtered();
+  $("countLabel").textContent = `Напитков: ${bottles.length}` + (arr.length!==bottles.length ? ` (показано ${arr.length})` : "");
+  $("grid").innerHTML = arr.map(b=>{
+    const dn = parseInt(b.drank)||0;
+    return `
+    <div class="gcard" data-id="${b.id}">
+      <div class="gcircle">${b.photo?`<img src="${b.photo}" alt="">`:``}${dn>0?`<span class="gbadge">x${dn}</span>`:""}</div>
+      <div class="gname">${esc(b.name)||"<i>Без названия</i>"}</div>
+      <div class="grating${b.rating?"":" none"}">${b.rating?"★ "+b.rating:"без оценки"}</div>
+    </div>`; }).join("") + `
+    <div class="gcard gadd" id="addTile">
+      <div class="gcircle">+</div>
+      <div class="gname">ДОБАВИТЬ</div>
+    </div>`;
+}
+$("search").addEventListener("input", e=>{ filter.q=e.target.value.trim(); renderList(); });
+$("sortSel").addEventListener("change", e=>{ filter.sort=e.target.value; renderList(); });
+$("catChips").addEventListener("click", e=>{ const c=e.target.dataset.cat; if(c){ filter.cat=c; renderList(); } });
+$("tagChips").addEventListener("click", e=>{ const t=e.target.dataset.tag; if(t){ filter.tags.has(t)?filter.tags.delete(t):filter.tags.add(t); renderList(); } });
+$("grid").addEventListener("click", e=>{
+  const add=e.target.closest("#addTile"); if(add){ newBottle(); return; }
+  const card=e.target.closest(".gcard"); if(card) openCard(card.dataset.id); });
+
+/* ---------- ЭКРАН 2 ---------- */
+function renderStars(){ const r=current.rating||0;
+  $("stars").innerHTML = Array.from({length:10},(_,i)=>`<span data-v="${i+1}" class="${i<r?"on":""}">★</span>`).join("");
+  $("ratingNum").textContent = r || "—"; }
+function renderCardTags(){ $("cardTags").innerHTML = (current.tags||[]).map(t=>`<span class="chip on">${esc(t)} <span class="x" data-tag="${esc(t)}">×</span></span>`).join("") || `<span style="font-size:13px;color:var(--muted)">Пока нет тегов</span>`; updateDatalist(); }
+function updateDatalist(){ const all=[...new Set([...DICT,...usedTags()])]; $("tagDict").innerHTML = all.map(t=>`<option value="${esc(t)}">`).join(""); }
+function renderPhoto(){ $("photoBox").innerHTML = current.photo ? `<img src="${current.photo}" alt="">` : `<span class="photohint">фото</span>`; }
+function openCard(id){ current = bottles.find(b=>b.id===id); if(!current) return;
+  $("fName").value=current.name||""; $("fCategory").value=current.category||"Виски";
+  $("fAbv").value=current.abv||""; $("fAge").value=current.age||""; $("fDrank").value=current.drank||"";
+  $("fNote").value=current.note||""; $("tagInput").value=""; $("saveMark").textContent="";
+  renderStars(); renderCardTags(); renderPhoto();
+  $("screen-list").classList.add("hidden"); $("screen-card").classList.remove("hidden");
+  window.scrollTo(0,0); autoGrow($("fNote")); }
+function showList(){ $("screen-card").classList.add("hidden"); $("screen-list").classList.remove("hidden"); renderList(); }
+function newBottle(){ const b={ id:newId(), name:"", category:"Виски", abv:"", age:"", drank:"", rating:0, tags:[], note:"", photo:null, createdAt:Date.now(), updatedAt:Date.now() };
+  bottles.push(b); pPut(b); openCard(b.id); }
+function save(){ current.updatedAt=Date.now(); clearTimeout(saveT);
+  saveT=setTimeout(async()=>{ await pPut(current); $("saveMark").textContent="Сохранено ✓"; setTimeout(()=>$("saveMark").textContent="",1200); },300); }
+function isEmpty(b){ return !b.name.trim() && !b.photo && !b.note.trim() && !b.rating && !(b.tags||[]).length && !(b.abv||"").trim() && !(b.age||"").trim() && !(b.drank||"").trim(); }
+function setRating(v){ current.rating=Math.max(0,Math.min(10,v)); renderStars(); save(); }
+
+$("fCategory").innerHTML = CATS.map(c=>`<option>${c}</option>`).join("");
+$("btnBack").onclick = async ()=>{ if(current && isEmpty(current)){ bottles=bottles.filter(b=>b.id!==current.id); await pDel(current.id); toast("Пустая карточка удалена"); } showList(); };
+$("btnDelete").onclick = async ()=>{ if(!current) return;
+  if(await confirmDlg(`Удалить карточку «${current.name||"Без названия"}» безвозвратно?`)){
+    bottles=bottles.filter(b=>b.id!==current.id); await pDel(current.id); toast("Удалено"); showList(); } };
+$("fName").addEventListener("input", e=>{ current.name=e.target.value; save(); });
+$("fCategory").addEventListener("change", e=>{ current.category=e.target.value; save(); });
+$("fAbv").addEventListener("input", e=>{ current.abv=e.target.value; save(); });
+$("fAge").addEventListener("input", e=>{ current.age=e.target.value; save(); });
+$("fDrank").addEventListener("input", e=>{ current.drank=e.target.value; save(); renderList(); });
+$("fNote").addEventListener("input", e=>{ current.note=e.target.value; autoGrow(e.target); save(); });
+window.addEventListener("resize", ()=>{ if(!$("screen-card").classList.contains("hidden")) autoGrow($("fNote")); });
+$("stars").addEventListener("click", e=>{ const v=e.target.dataset.v; if(v) setRating(+v); });
+$("photoBox").onclick = ()=>$("photoInput").click();
+$("photoInput").addEventListener("change", e=>{ const f=e.target.files[0]; if(!f) return;
+  const img=new Image(); const rd=new FileReader();
+  rd.onload=()=>{ img.onload=()=>{ const max=1000; let w=img.width,h=img.height;
+      if(w>max||h>max){ const k=max/Math.max(w,h); w=Math.round(w*k); h=Math.round(h*k); }
+      const cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+      cv.getContext("2d").drawImage(img,0,0,w,h);
+      current.photo=cv.toDataURL("image/jpeg",0.82); renderPhoto(); save(); };
+    img.src=rd.result; };
+  rd.readAsDataURL(f); e.target.value=""; });
+function addTag(){ const v=$("tagInput").value.trim(); if(!v) return;
+  if(!current.tags.includes(v)) current.tags.push(v);
+  $("tagInput").value=""; renderCardTags(); save(); }
+$("tagAdd").onclick = addTag;
+$("tagInput").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); addTag(); } });
+$("cardTags").addEventListener("click", e=>{ const t=e.target.dataset?.tag; if(!t) return;
+  current.tags=current.tags.filter(x=>x!==t); renderCardTags(); save(); });
+
+/* ---------- экспорт / импорт ---------- */
+$("btnExport").onclick = ()=>{ if(!bottles.length){ toast("База пуста"); return; }
+  const data=JSON.stringify({app:"moi-bar",version:1,exported:new Date().toISOString(),bottles},null,1);
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+  a.download="moi-bar-backup-"+new Date().toISOString().slice(0,10)+".json"; a.click();
+  toast("Резервная копия сохранена"); };
+$("btnImport").onclick = ()=>$("importInput").click();
+$("importInput").addEventListener("change", e=>{ const f=e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=async()=>{ try{ const arr=JSON.parse(rd.result).bottles || JSON.parse(rd.result);
+      if(!Array.isArray(arr)) throw 0;
+      if(!await confirmDlg(`Заменить текущую базу (${bottles.length}) на импортированную (${arr.length})?`)) return;
+      bottles=arr.map(b=>({id:b.id||newId(), name:b.name||"", category:b.category||"Виски", abv:(b.abv!==undefined&&b.abv!==null)?String(b.abv):"", age:(b.age!==undefined&&b.age!==null)?String(b.age):"", drank:(b.drank!==undefined&&b.drank!==null)?String(b.drank):"", rating:+b.rating||0, tags:Array.isArray(b.tags)?b.tags:[], note:b.note||"", photo:b.photo||null, createdAt:b.createdAt||Date.now(), updatedAt:b.updatedAt||Date.now()}));
+      await pReplace(bottles); renderList(); toast("Импортировано"); }
+    catch(err){ toast("Файл не распознан"); } };
+  rd.readAsText(f); e.target.value=""; });
+
+/* ---------- старт ---------- */
+(async ()=>{ try{ bottles = await dbAll(); }catch(e){ useIDB=false; bottles = JSON.parse(localStorage.getItem(LSKEY)||"[]"); }
+  renderList(); })();
+</script>
+<script>
+if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("sw.js")); }
+</script>
+</body>
+</html>
