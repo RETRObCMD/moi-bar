@@ -7,7 +7,8 @@
   "background_color": "#EDE7DA",
   "theme_color": "#EDE7DA",
   "lang": "ru",
-  "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
-  ]
+"icons": [
+  { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+  { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+]
 }
